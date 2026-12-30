@@ -1,0 +1,6 @@
+{
+  "name": "Happy Wool",
+  "description": "A cozy offline yarn triple-match and knitted canvas puzzle game with 100 handcrafted patterns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
