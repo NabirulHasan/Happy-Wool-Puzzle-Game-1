@@ -1,4 +1,7 @@
 
+
+
+
 name: Build Happy Wool Puzzle APK
 
 on:
@@ -26,6 +29,19 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Generate debug keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/debug.keystore" \
+            -storetype JKS \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build APK
         run: |
           chmod +x gradlew
@@ -36,3 +52,4 @@ jobs:
         with:
           name: Happy-Wool-Puzzle-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
