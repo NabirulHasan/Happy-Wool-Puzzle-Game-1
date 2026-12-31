@@ -43,7 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.happywool.ads.AdMobBannerView
+import com.example.happywool.ads.AdMobNativeAdView
 import com.example.happywool.model.LevelData
 import com.example.happywool.model.SavedArtwork
 import com.example.happywool.rendering.SavedArtworkMiniCanvas
@@ -259,7 +259,7 @@ fun GalleryScreen(
                 }
             }
 
-            AdMobBannerView()
+            AdMobNativeAdView()
         }
     }
 }

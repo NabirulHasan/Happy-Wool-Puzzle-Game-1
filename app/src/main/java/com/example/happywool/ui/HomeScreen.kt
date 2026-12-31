@@ -47,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.happywool.ads.AdMobBannerView
+import com.example.happywool.ads.AdMobNativeAdView
 import com.example.happywool.data.DailyPuzzleProvider
 import com.example.happywool.model.GameState
 import com.example.happywool.ui.components.CoinBadge
@@ -147,9 +147,9 @@ fun HomeScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(176.dp)
-                        .shadow(12.dp, RoundedCornerShape(32.dp), ambientColor = WoodShadow.copy(alpha = 0.38f))
-                        .clip(RoundedCornerShape(32.dp))
+                        .size(172.dp)
+                        .shadow(12.dp, CircleShape, ambientColor = WoodShadow.copy(alpha = 0.38f))
+                        .clip(CircleShape)
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_happy_wool_art),
@@ -253,7 +253,7 @@ fun HomeScreen(
                     )
                 }
 
-                AdMobBannerView(modifier = Modifier.padding(top = 2.dp))
+                AdMobNativeAdView(modifier = Modifier.padding(top = 2.dp))
             }
         }
     }

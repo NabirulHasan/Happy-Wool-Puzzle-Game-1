@@ -76,9 +76,9 @@ fun SplashScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(208.dp)
-                    .shadow(14.dp, RoundedCornerShape(36.dp), ambientColor = WoodShadow.copy(alpha = 0.40f))
-                    .clip(RoundedCornerShape(36.dp))
+                    .size(204.dp)
+                    .shadow(14.dp, CircleShape, ambientColor = WoodShadow.copy(alpha = 0.40f))
+                    .clip(CircleShape)
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_happy_wool_art),

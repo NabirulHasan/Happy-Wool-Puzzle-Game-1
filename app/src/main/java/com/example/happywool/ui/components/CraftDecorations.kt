@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,9 +46,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.ui.theme.CraftBlueDark
 import com.example.ui.theme.CraftBlueLight
 import com.example.ui.theme.CraftBluePrimary
@@ -70,55 +74,41 @@ import com.example.ui.theme.WoodPrimary
 import com.example.ui.theme.WoodShadow
 
 /**
- * Calm Scandinavian warm linen backdrop with subtle woven edge framing.
+ * Cozy sunlit wooden craft room backdrop with warm cream translucent veil
+ * so HUD text, wooden frames, and colorful yarn spools remain crisp and readable.
  */
 @Composable
 fun CraftStripedBackground(
     modifier: Modifier = Modifier,
+    scrimAlpha: Float = 0.44f,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFFF6F0E3), CreamBackground, Color(0xFFEDE3D1))
-                )
-            )
-            .drawBehind {
-                // Subtle delicate woven kraft border lines on far left/right
-                val edgeW = 14.dp.toPx()
-                drawRect(
-                    color = LinenSideEdge.copy(alpha = 0.65f),
-                    topLeft = Offset(0f, 0f),
-                    size = Size(edgeW, size.height)
-                )
-                drawRect(
-                    color = LinenSideEdge.copy(alpha = 0.65f),
-                    topLeft = Offset(size.width - edgeW, 0f),
-                    size = Size(edgeW, size.height)
-                )
-                // Fine linen grain hatch marks along edges
-                val step = 12.dp.toPx()
-                var y = 0f
-                while (y < size.height) {
-                    drawLine(
-                        color = Color(0x186B5949),
-                        start = Offset(0f, y),
-                        end = Offset(edgeW, y + 6.dp.toPx()),
-                        strokeWidth = 1f
+            .background(CreamBackground)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.img_craft_room_bg),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFFF6F0E3).copy(alpha = (scrimAlpha + 0.04f).coerceIn(0f, 0.9f)),
+                            CreamBackground.copy(alpha = (scrimAlpha - 0.10f).coerceIn(0f, 0.9f)),
+                            Color(0xFFEDE3D1).copy(alpha = (scrimAlpha + 0.06f).coerceIn(0f, 0.9f))
+                        )
                     )
-                    drawLine(
-                        color = Color(0x186B5949),
-                        start = Offset(size.width - edgeW, y),
-                        end = Offset(size.width, y + 6.dp.toPx()),
-                        strokeWidth = 1f
-                    )
-                    y += step
-                }
-            },
-        content = content
-    )
+                )
+        )
+        content()
+    }
 }
 
 @Composable

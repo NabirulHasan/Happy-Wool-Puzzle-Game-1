@@ -83,45 +83,113 @@ object LevelDefinitions {
     }
 
     private fun level1YarnItems(): List<YarnItemData> = listOf(
-        YarnItemData(101, YarnColor.YELLOW, shelfIndex = 0, slotIndex = 0),
-        YarnItemData(102, YarnColor.YELLOW, shelfIndex = 0, slotIndex = 1),
-        YarnItemData(103, YarnColor.YELLOW, shelfIndex = 0, slotIndex = 2),
-        YarnItemData(104, YarnColor.BLUE, shelfIndex = 1, slotIndex = 0),
-        YarnItemData(105, YarnColor.GREEN, shelfIndex = 1, slotIndex = 1),
-        YarnItemData(106, YarnColor.BLUE, shelfIndex = 2, slotIndex = 0),
-        YarnItemData(107, YarnColor.GREEN, shelfIndex = 2, slotIndex = 1),
-        YarnItemData(108, YarnColor.BLUE, shelfIndex = 3, slotIndex = 0),
-        YarnItemData(109, YarnColor.GREEN, shelfIndex = 3, slotIndex = 1),
+        // Place 3 PINK spools in the front row across distinct columns (id % 6 = 0,1,2)
+        // for an instant satisfying ear + flower match on the player's first triple.
+        YarnItemData(102, YarnColor.PINK, shelfIndex = 0, slotIndex = 0),
+        YarnItemData(103, YarnColor.PINK, shelfIndex = 0, slotIndex = 1),
+        YarnItemData(104, YarnColor.PINK, shelfIndex = 0, slotIndex = 2),
+        YarnItemData(105, YarnColor.ORANGE, shelfIndex = 1, slotIndex = 0),
+        YarnItemData(106, YarnColor.ORANGE, shelfIndex = 1, slotIndex = 1),
+        YarnItemData(107, YarnColor.ORANGE, shelfIndex = 1, slotIndex = 2),
+        YarnItemData(108, YarnColor.GREEN, shelfIndex = 2, slotIndex = 0),
+        YarnItemData(109, YarnColor.GREEN, shelfIndex = 2, slotIndex = 1),
+        YarnItemData(110, YarnColor.GREEN, shelfIndex = 2, slotIndex = 2),
+        YarnItemData(111, YarnColor.YELLOW, shelfIndex = 3, slotIndex = 0),
+        YarnItemData(112, YarnColor.YELLOW, shelfIndex = 3, slotIndex = 1),
+        YarnItemData(113, YarnColor.YELLOW, shelfIndex = 3, slotIndex = 2),
     )
 
     // --- Shared vector artwork builders (all normalized 0..1) ---
 
-    private fun lemonRegions(): List<ArtworkRegion> {
-        val lemonBody = RegionPathDefinition.CustomPath(
+    private fun kittenAndFlowerRegions(): List<ArtworkRegion> {
+        val flowerCx = 0.74f
+        val flowerCy = 0.56f
+        val petals = (0 until 6).map { i ->
+            val a = i * (PI / 3.0) - (PI / 6.0)
+            RegionPathDefinition.Circle(
+                cx = flowerCx + (cos(a) * 0.115f).toFloat(),
+                cy = flowerCy + (sin(a) * 0.135f).toFloat(),
+                radius = 0.088f
+            )
+        }
+        val leftEar = RegionPathDefinition.CustomPath(
             commands = listOf(
-                PathCommand.MoveTo(0.22f, 0.56f),
-                PathCommand.CubicTo(0.18f, 0.36f, 0.44f, 0.24f, 0.66f, 0.32f),
-                PathCommand.CubicTo(0.75f, 0.35f, 0.80f, 0.38f, 0.83f, 0.43f),
-                PathCommand.CubicTo(0.84f, 0.54f, 0.78f, 0.74f, 0.54f, 0.79f),
-                PathCommand.CubicTo(0.36f, 0.83f, 0.22f, 0.72f, 0.17f, 0.64f),
-                PathCommand.CubicTo(0.15f, 0.61f, 0.18f, 0.58f, 0.22f, 0.56f),
+                PathCommand.MoveTo(0.24f, 0.37f),
+                PathCommand.CubicTo(0.20f, 0.25f, 0.21f, 0.13f, 0.27f, 0.13f),
+                PathCommand.CubicTo(0.32f, 0.13f, 0.39f, 0.22f, 0.42f, 0.27f),
+                PathCommand.CubicTo(0.35f, 0.30f, 0.29f, 0.34f, 0.24f, 0.37f),
                 PathCommand.Close
             ),
-            targetPoint = NormalizedPoint(0.50f, 0.56f)
+            targetPoint = NormalizedPoint(0.29f, 0.24f)
         )
-        val leaf = RegionPathDefinition.CustomPath(
+        val earAndFlower = RegionPathDefinition.MultiShape(
+            shapes = listOf(leftEar) + petals,
+            targetPoint = NormalizedPoint(0.54f, 0.40f)
+        )
+        val fluffyCheek = RegionPathDefinition.CustomPath(
             commands = listOf(
-                PathCommand.MoveTo(0.52f, 0.30f),
-                PathCommand.CubicTo(0.49f, 0.17f, 0.62f, 0.10f, 0.74f, 0.14f),
-                PathCommand.CubicTo(0.73f, 0.25f, 0.63f, 0.32f, 0.52f, 0.30f),
+                PathCommand.MoveTo(0.24f, 0.37f),
+                PathCommand.CubicTo(0.20f, 0.41f, 0.14f, 0.43f, 0.16f, 0.48f),
+                PathCommand.CubicTo(0.18f, 0.52f, 0.14f, 0.55f, 0.19f, 0.59f),
+                PathCommand.CubicTo(0.25f, 0.64f, 0.36f, 0.66f, 0.43f, 0.63f),
+                PathCommand.CubicTo(0.38f, 0.57f, 0.33f, 0.49f, 0.34f, 0.38f),
+                PathCommand.CubicTo(0.30f, 0.36f, 0.27f, 0.36f, 0.24f, 0.37f),
                 PathCommand.Close
             ),
-            targetPoint = NormalizedPoint(0.62f, 0.21f)
+            targetPoint = NormalizedPoint(0.26f, 0.50f)
+        )
+        val grassLeft = RegionPathDefinition.CustomPath(
+            commands = listOf(
+                PathCommand.MoveTo(0.08f, 0.96f),
+                PathCommand.LineTo(0.08f, 0.80f),
+                PathCommand.CubicTo(0.11f, 0.72f, 0.16f, 0.75f, 0.17f, 0.81f),
+                PathCommand.CubicTo(0.13f, 0.70f, 0.12f, 0.58f, 0.18f, 0.60f),
+                PathCommand.CubicTo(0.22f, 0.62f, 0.25f, 0.72f, 0.27f, 0.80f),
+                PathCommand.LineTo(0.33f, 0.96f),
+                PathCommand.Close
+            ),
+            targetPoint = NormalizedPoint(0.19f, 0.80f)
+        )
+        val stem = RegionPathDefinition.Polygon(
+            listOf(
+                NormalizedPoint(0.722f, 0.64f),
+                NormalizedPoint(0.758f, 0.64f),
+                NormalizedPoint(0.758f, 0.96f),
+                NormalizedPoint(0.722f, 0.96f)
+            )
+        )
+        val leafLeft = RegionPathDefinition.CustomPath(
+            commands = listOf(
+                PathCommand.MoveTo(0.73f, 0.85f),
+                PathCommand.CubicTo(0.63f, 0.84f, 0.56f, 0.77f, 0.57f, 0.71f),
+                PathCommand.CubicTo(0.64f, 0.71f, 0.71f, 0.76f, 0.73f, 0.85f),
+                PathCommand.Close
+            ),
+            targetPoint = NormalizedPoint(0.65f, 0.78f)
+        )
+        val leafRight = RegionPathDefinition.CustomPath(
+            commands = listOf(
+                PathCommand.MoveTo(0.75f, 0.84f),
+                PathCommand.CubicTo(0.84f, 0.83f, 0.92f, 0.76f, 0.91f, 0.70f),
+                PathCommand.CubicTo(0.84f, 0.70f, 0.77f, 0.75f, 0.75f, 0.84f),
+                PathCommand.Close
+            ),
+            targetPoint = NormalizedPoint(0.83f, 0.77f)
+        )
+        val foliage = RegionPathDefinition.MultiShape(
+            shapes = listOf(grassLeft, stem, leafLeft, leafRight),
+            targetPoint = NormalizedPoint(0.74f, 0.80f)
+        )
+        val flowerCenter = RegionPathDefinition.Circle(
+            cx = flowerCx,
+            cy = flowerCy,
+            radius = 0.068f
         )
         return listOf(
-            ArtworkRegion(1, "Lemon Body", 23f, lemonBody),
-            ArtworkRegion(2, "Background", 75f, fullBackground(), isBackground = true),
-            ArtworkRegion(3, "Leaf", 2f, leaf),
+            ArtworkRegion(1, "Ear & Petals", 25f, earAndFlower),
+            ArtworkRegion(2, "Fluffy Cheek", 30f, fluffyCheek),
+            ArtworkRegion(3, "Garden Leaves", 25f, foliage),
+            ArtworkRegion(4, "Flower Center", 20f, flowerCenter),
         )
     }
 
@@ -643,7 +711,7 @@ object LevelDefinitions {
     }
 
     private val first10Levels: List<LevelData> = listOf(
-        LevelData(1, "Lemon", "Very Easy", lemonRegions(), level1YarnItems(), listOf(YarnColor.YELLOW, YarnColor.BLUE, YarnColor.GREEN), 800, storageCapacity = 6, timeLimitSeconds = 0),
+        LevelData(1, "Kitten & Flower", "Very Easy", kittenAndFlowerRegions(), level1YarnItems(), listOf(YarnColor.PINK, YarnColor.ORANGE, YarnColor.GREEN, YarnColor.YELLOW), 800, storageCapacity = 6, timeLimitSeconds = 0),
         LevelData(2, "Flower", "Easy", flowerRegions(), buildDeterministicYarnItems(2, listOf(YarnColor.PINK, YarnColor.YELLOW, YarnColor.GREEN, YarnColor.BLUE), true, 0), listOf(YarnColor.PINK, YarnColor.YELLOW, YarnColor.GREEN, YarnColor.BLUE), 850, storageCapacity = 5, timeLimitSeconds = 95),
         LevelData(3, "Ice Cream", "Easy", iceCreamRegions(), buildDeterministicYarnItems(3, listOf(YarnColor.PINK, YarnColor.PURPLE, YarnColor.BROWN, YarnColor.BLUE), true, 0), listOf(YarnColor.PINK, YarnColor.PURPLE, YarnColor.BROWN, YarnColor.BLUE), 900, storageCapacity = 5, timeLimitSeconds = 95),
         LevelData(4, "Cupcake", "Easy-Med", cupcakeRegions(), buildDeterministicYarnItems(4, listOf(YarnColor.PINK, YarnColor.BROWN, YarnColor.YELLOW, YarnColor.GREEN, YarnColor.BLUE), true, 3), listOf(YarnColor.PINK, YarnColor.BROWN, YarnColor.YELLOW, YarnColor.GREEN, YarnColor.BLUE), 950, storageCapacity = 5, timeLimitSeconds = 85),

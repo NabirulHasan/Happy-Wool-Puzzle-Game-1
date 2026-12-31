@@ -35,28 +35,35 @@ class HappyWoolEngineTest {
     }
 
     @Test
-    fun level1_exactProgression_0_23_98_100() {
+    fun level1_exactProgression_0_25_55_80_100() {
         val level1 = repo.getLevel(1)!!
+        assertEquals("Kitten & Flower", level1.name)
         var regions = artworkEngine.initializeRegions(level1)
         assertEquals(0f, artworkEngine.calculateProgress(regions), 0.001f)
 
-        val step1 = artworkEngine.applyYarnColor(YarnColor.YELLOW, regions)
+        val step1 = artworkEngine.applyYarnColor(YarnColor.PINK, regions)
         regions = step1.updatedRegions
-        assertEquals(23f, step1.progressPercent, 0.01f)
-        assertEquals(YarnColor.YELLOW, regions[0].assignedColor)
+        assertEquals(25f, step1.progressPercent, 0.01f)
+        assertEquals(YarnColor.PINK, regions[0].assignedColor)
         assertFalse(step1.isComplete)
 
-        val step2 = artworkEngine.applyYarnColor(YarnColor.BLUE, regions)
+        val step2 = artworkEngine.applyYarnColor(YarnColor.ORANGE, regions)
         regions = step2.updatedRegions
-        assertEquals(98f, step2.progressPercent, 0.01f)
-        assertEquals(YarnColor.BLUE, regions[1].assignedColor)
+        assertEquals(55f, step2.progressPercent, 0.01f)
+        assertEquals(YarnColor.ORANGE, regions[1].assignedColor)
         assertFalse(step2.isComplete)
 
         val step3 = artworkEngine.applyYarnColor(YarnColor.GREEN, regions)
         regions = step3.updatedRegions
-        assertEquals(100f, step3.progressPercent, 0.01f)
+        assertEquals(80f, step3.progressPercent, 0.01f)
         assertEquals(YarnColor.GREEN, regions[2].assignedColor)
-        assertTrue(step3.isComplete)
+        assertFalse(step3.isComplete)
+
+        val step4 = artworkEngine.applyYarnColor(YarnColor.YELLOW, regions)
+        regions = step4.updatedRegions
+        assertEquals(100f, step4.progressPercent, 0.01f)
+        assertEquals(YarnColor.YELLOW, regions[3].assignedColor)
+        assertTrue(step4.isComplete)
     }
 
     @Test

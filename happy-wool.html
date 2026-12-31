@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy Wool — HTML5</title>
+<style>
+  :root {
+    --cream: #F6EFE2;
+    --card: #FFFBF2;
+    --card-border: #DECFAF;
+    --wood-hi: #E3B878;
+    --wood: #C48B47;
+    --wood-mid: #A87032;
+    --wood-dark: #7B4E20;
+    --wood-shadow: #4D2F12;
+    --pocket: #5B381B;
+    --pocket-deep: #3E2410;
+    --ink: #3A2E25;
+    --ink-soft: #756150;
+    --sage: #7BA166;
+    --sage-dark: #567644;
+    --gold: #F6C945;
+    --gold-dark: #C99116;
+    --rose: #DF6671;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: #C99B66;
+  }
+
+  /* Cozy sunlit wooden craft room backdrop */
+  .room {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 4%, rgba(255, 232, 165, 0.72) 0%, rgba(255, 210, 120, 0.22) 28%, transparent 56%),
+      radial-gradient(circle at 10% 24%, rgba(162, 224, 255, 0.52) 0%, rgba(255, 245, 210, 0.22) 32%, transparent 54%),
+      linear-gradient(180deg, #E7C99E 0%, #D9B07C 42%, #C9965E 78%, #A9723D 100%);
+  }
+
+  .room::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(84, 48, 18, 0.055) 0 2px, transparent 2px 34px),
+      linear-gradient(90deg, rgba(110, 66, 26, 0.22) 0%, transparent 12%, transparent 88%, rgba(110, 66, 26, 0.22) 100%);
+    pointer-events: none;
+  }
+
+  /* Subtle pendant lamp & window decor */
+  .lamp {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 36px;
+    background: linear-gradient(180deg, #4E3B2C, #34261B);
+    border-radius: 0 0 60px 60px;
+    box-shadow: 0 10px 30px rgba(255, 226, 130, 0.65);
+    pointer-events: none;
+    opacity: 0.78;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 470px;
+    height: 100%;
+    max-height: 920px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Top HUD */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(77, 47, 18, 0.22);
+    transition: transform 0.1s ease, background 0.15s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(2px); }
+  .icon-btn.muted { background: #EDE3D2; color: #9C8A78; }
+
+  .level-title-wrap {
+    min-width: 0;
+    background: rgba(255, 251, 242, 0.9);
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    box-shadow: 0 2px 0 rgba(77, 47, 18, 0.16);
+  }
+  .level-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .level-meta .timer-warn { color: #C93A43; }
+  .level-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  /* Oak-framed knitted tapestry canvas */
+  .canvas-stage {
+    position: relative;
+    flex: 1;
+    min-height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wood-frame {
+    position: relative;
+    width: 94%;
+    max-width: 400px;
+    aspect-ratio: 1.22 / 1;
+    border-radius: 18px;
+    padding: 11px 11px 8px;
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood), var(--wood-mid));
+    border: 2px solid var(--wood-dark);
+    box-shadow: 0 12px 24px rgba(55, 30, 10, 0.36), inset 0 2px 0 rgba(255, 240, 200, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .wood-frame.glowing {
+    border-color: #FFE47A;
+    box-shadow: 0 0 28px rgba(246, 201, 69, 0.72), 0 12px 24px rgba(55, 30, 10, 0.34);
+  }
+
+  .rivet {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FFE4A0, #9D6824);
+    border: 1px solid #5F3B15;
+    pointer-events: none;
+  }
+  .rivet.tl { top: 4px; left: 4px; }
+  .rivet.tr { top: 4px; right: 4px; }
+
+  .canvas-inner {
+    position: relative;
+    flex: 1;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1.5px solid rgba(93, 56, 23, 0.45);
+    background: #F4EEE2;
+  }
+  #artCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 6px;
+    background: rgba(65, 36, 13, 0.44);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--gold), var(--sage));
+    transition: width 0.38s ease;
+  }
+  .progress-pct {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--card);
+    min-width: 34px;
+    text-align: right;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Combo streak pill */
+  .combo-pill {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #F6C945, #FFE47C, #D99B1D);
+    border: 2px solid var(--card);
+    border-radius: 18px;
+    padding: 5px 14px;
+    box-shadow: 0 8px 18px rgba(70, 42, 8, 0.32);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .combo-pill.active {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  .combo-pill.pop {
+    transform: translateX(-50%) scale(1.18);
+  }
+  .combo-text {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .combo-bar-track {
+    width: 112px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(58, 46, 37, 0.2);
+    overflow: hidden;
+  }
+  .combo-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--card);
+    border-radius: 4px;
+  }
+
+  /* Holding Rail */
+  .storage-rail {
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood), var(--wood-dark));
+    border: 1.5px solid var(--wood-shadow);
+    border-radius: 14px;
+    padding: 7px 8px;
+    display: flex;
+    gap: 6px;
+    box-shadow: 0 6px 12px rgba(55, 30, 10, 0.34);
+  }
+  .storage-rail.shake {
+    animation: railShake 0.34s ease;
+  }
+  @keyframes railShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-9px); }
+    40% { transform: translateX(9px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .slot {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 1 / 1;
+    max-height: 58px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--pocket), var(--pocket-deep));
+    border: 1.5px solid rgba(40, 22, 9, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+  .slot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(25, 14, 6, 0.55);
+    position: absolute;
+  }
+  .slot.pair-ready {
+    border-color: #FFE47A;
+    box-shadow: 0 0 12px rgba(246, 201, 69, 0.8), inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    animation: pairPulse 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes pairPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.045); }
+  }
+  .slot-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 1px solid var(--card);
+    z-index: 3;
+  }
+
+  /* 6-column stacked shelf ("ek ke peeche ek") */
+  .shelf {
+    background: linear-gradient(180deg, #E8DCC7, #F3EAD9, #E3D6BE);
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 8px 6px 8px;
+    box-shadow: 0 6px 14px rgba(55, 30, 10, 0.24);
+  }
+  .shelf-cols {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    align-items: end;
+  }
+  .col {
+    position: relative;
+    height: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background 0.12s ease;
+  }
+  .col:active { background: rgba(196, 139, 71, 0.16); }
+  .col.empty { cursor: default; pointer-events: none; }
+
+  .stack {
+    position: relative;
+    width: 100%;
+    height: 92px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .stack-back2 {
+    position: absolute;
+    bottom: 46px;
+    opacity: 0.56;
+    transform: scale(0.70);
+    pointer-events: none;
+  }
+  .stack-back1 {
+    position: absolute;
+    bottom: 24px;
+    opacity: 0.78;
+    transform: scale(0.84);
+    pointer-events: none;
+  }
+  .stack-front {
+    position: relative;
+    z-index: 2;
+    animation: spoolBob 2.8s ease-in-out infinite;
+  }
+  .stack-front.triple-ready {
+    animation: tripleHop 1.1s ease-in-out infinite;
+  }
+  @keyframes spoolBob {
+    0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+    50% { transform: translateY(-2.5px) rotate(1.6deg); }
+  }
+  @keyframes tripleHop {
+    0%, 100% { transform: translateY(-2px) scale(1.06) rotate(-3deg); }
+    50% { transform: translateY(-7px) scale(1.11) rotate(3deg); }
+  }
+
+  .col-count {
+    height: 16px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--wood-dark);
+    line-height: 16px;
+  }
+  .col-count.hinted { color: #B8730B; }
+
+  .shelf-ledge {
+    height: 10px;
+    margin-top: 2px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--wood-hi), var(--wood), var(--wood-dark));
+    box-shadow: 0 2px 4px rgba(55, 30, 10, 0.25);
+  }
+
+  /* Bottom Utility Bar */
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .wallet {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 251, 242, 0.94);
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    box-shadow: 0 2px 0 rgba(77, 47, 18, 0.16);
+    width: fit-content;
+  }
+  .badge.bits { font-size: 11px; padding: 2px 8px; color: var(--sage-dark); }
+
+  .tools {
+    display: flex;
+    gap: 6px;
+  }
+  .tool-btn {
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(77, 47, 18, 0.2);
+  }
+  .tool-btn.hint {
+    background: #FFF6CC;
+    border-color: #E3BF4B;
+  }
+  .tool-btn:active { transform: translateY(2px); }
+
+  /* Full-screen VFX overlay canvas */
+  #vfxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Feedback toast */
+  .toast {
+    position: fixed;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: var(--rose);
+    color: var(--card);
+    border: 2px solid var(--card);
+    border-radius: 16px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 8px 20px rgba(60, 20, 20, 0.3);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 26, 10, 0.54);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 40;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 340px;
+    background: var(--card);
+    border: 3px solid var(--wood);
+    border-radius: 22px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(35, 18, 6, 0.42);
+    animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.84); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .modal p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .reward-chips {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .chip {
+    background: #FFF3C4;
+    border: 1.5px solid #E3BF4B;
+    border-radius: 12px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .chip.green { background: #E9F3E4; border-color: var(--sage); color: var(--sage-dark); }
+  .modal-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cta {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+    border: none;
+    background: var(--sage);
+    color: var(--card);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--sage-dark);
+  }
+  .cta.secondary {
+    background: var(--cream);
+    color: var(--ink);
+    border: 1.5px solid var(--card-border);
+    box-shadow: 0 3px 0 rgba(77, 47, 18, 0.2);
+  }
+  .cta.danger {
+    background: var(--rose);
+    box-shadow: 0 4px 0 #AA3E49;
+  }
+  .cta:active { transform: translateY(2px); }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .lv-btn {
+    height: 42px;
+    border-radius: 10px;
+    border: 1.5px solid var(--card-border);
+    background: var(--cream);
+    font-weight: 800;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .lv-btn.done { background: #E4F2DD; border-color: var(--sage); color: var(--sage-dark); }
+  .lv-btn.current { background: var(--gold); border-color: var(--gold-dark); }
+
+  /* Spool SVG helper */
+  .spool {
+    width: 44px;
+    height: 44px;
+    display: block;
+    filter: drop-shadow(0 3px 3px rgba(45, 24, 9, 0.28));
+  }
+  .spool.sm { width: 38px; height: 38px; }
+  .spool.glow {
+    filter: drop-shadow(0 0 8px #FFE47A) drop-shadow(0 3px 3px rgba(45, 24, 9, 0.28));
+  }
+</style>
+</head>
+<body>
+<div class="room">
+  <div class="lamp" aria-hidden="true"></div>
+  <main class="app">
+    <header class="hud">
+      <div class="hud-left">
+        <button class="icon-btn" id="levelsBtn" title="Levels">☰</button>
+        <div class="level-title-wrap">
+          <div class="level-meta" id="levelMeta">Level 1 · 12 left</div>
+          <div class="level-name" id="levelName">Kitten &amp; Flower</div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-btn" id="soundBtn" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="restartBtn" title="Restart Level">↻</button>
+      </div>
+    </header>
+
+    <section class="canvas-stage">
+      <div class="wood-frame" id="woodFrame">
+        <span class="rivet tl"></span><span class="rivet tr"></span>
+        <div class="canvas-inner">
+          <canvas id="artCanvas"></canvas>
+        </div>
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-pct" id="progressPct">0%</div>
+        </div>
+      </div>
+
+      <div class="combo-pill" id="comboPill">
+        <div class="combo-text" id="comboText">★ 2× Streak ♥</div>
+        <div class="combo-bar-track"><div class="combo-bar-fill" id="comboBar"></div></div>
+      </div>
+    </section>
+
+    <section class="storage-rail" id="storageRail" aria-label="Holding rail"></section>
+
+    <section class="shelf">
+      <div class="shelf-cols" id="shelfCols"></div>
+      <div class="shelf-ledge"></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="wallet">
+        <div class="badge">🪙 <span id="coinsText">900</span></div>
+        <div class="badge bits">🧶 <span id="bitsText">0</span> Bits</div>
+      </div>
+      <div class="tools">
+        <button class="tool-btn" id="undoBtn">↶ 60</button>
+        <button class="tool-btn hint" id="hintBtn">💡 90</button>
+        <button class="tool-btn" id="shuffleBtn">⇄ 80</button>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<canvas id="vfxCanvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- Victory Modal -->
+<div class="overlay" id="victoryOverlay">
+  <div class="modal">
+    <h2>Well Done!</h2>
+    <p id="victorySub">Kitten &amp; Flower is stitched and saved!</p>
+    <div class="reward-chips">
+      <span class="chip" id="vCoins">+800</span>
+      <span class="chip green" id="vBits">+12 Bits</span>
+      <span class="chip" id="vCombo" style="display:none;">Combo +0</span>
+    </div>
+    <div class="modal-btns">
+      <button class="cta" id="nextLevelBtn">Next Level</button>
+      <button class="cta secondary" id="replayVictoryBtn">Replay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fail / Direct Restart Modal -->
+<div class="overlay" id="failOverlay">
+  <div class="modal">
+    <h2 id="failTitle">All Slots Full!</h2>
+    <p id="failBody">The holding rail is full with no matching yarn left to clear.</p>
+    <div class="modal-btns">
+      <button class="cta danger" id="failRestartBtn">Restart Game</button>
+      <button class="cta secondary" id="failUndoBtn">Undo (60)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Levels Modal -->
+<div class="overlay" id="levelsOverlay">
+  <div class="modal">
+    <h2>Patterns</h2>
+    <p>Choose any cozy knitted pattern to play.</p>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="modal-btns">
+      <button class="cta secondary" id="closeLevelsBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const COLORS = {
+    PINK:   { name: "Pink",   base: "#EE5E9E", hi: "#FF9AC7", sh: "#AD2A67", pip: "ring" },
+    ORANGE: { name: "Orange", base: "#F68A28", hi: "#FFC270", sh: "#B5520E", pip: "bar" },
+    YELLOW: { name: "Yellow", base: "#F7CF3B", hi: "#FFF09A", sh: "#B88A10", pip: "dot" },
+    GREEN:  { name: "Green",  base: "#63B943", hi: "#A0E47D", sh: "#387822", pip: "tri" },
+    BLUE:   { name: "Blue",   base: "#3F98EA", hi: "#87C7FF", sh: "#1C5DA0", pip: "sq" },
+    PURPLE: { name: "Purple", base: "#9357E0", hi: "#C9A1FF", sh: "#59289E", pip: "plus" },
+    RED:    { name: "Red",    base: "#E55353", hi: "#FF9A9A", sh: "#9B2323", pip: "slash" },
+    BROWN:  { name: "Brown",  base: "#9E6B43", hi: "#D1A076", sh: "#613C20", pip: "dots" },
+    TEAL:   { name: "Teal",   base: "#2FAF9B", hi: "#7BE2CF", sh: "#176E60", pip: "diag" },
+    CREAM:  { name: "Cream",  base: "#EFE4CC", hi: "#FFFDF6", sh: "#B7A687", pip: "ringd" }
+  };
+
+  const COSTS = { undo: 60, hint: 90, shuffle: 80 };
+  const COMBO_WINDOW_MS = 6500;
+  const SHELF_COLS = 6;
+
+  // Persistent wallet & progress
+  const SAVE_KEY = "happy_wool_html5_v1";
+  let save = { coins: 900, bits: 0, completed: [], sound: true };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = { ...save, ...JSON.parse(raw) };
+  } catch (_) {}
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} };
+
+  // Procedural cozy Web Audio synthesizer
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!save.sound) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(freq, dur, type = "sine", vol = 0.08, delay = 0, freqEnd = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    tap: () => tone(310, 0.07, "triangle", 0.09, 0, 220),
+    match: (m) => {
+      const base = 523.25 * (1 + (Math.min(m, 5) - 1) * 0.08);
+      tone(base, 0.14, "triangle", 0.09, 0);
+      tone(base * 1.25, 0.18, "sine", 0.08, 0.06);
+      tone(base * 1.5, 0.24, "sine", 0.07, 0.12);
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.09, i * 0.09));
+    },
+    fail: () => {
+      tone(300, 0.18, "sawtooth", 0.05, 0, 220);
+      tone(220, 0.26, "sawtooth", 0.05, 0.14, 140);
+    },
+    err: () => tone(190, 0.12, "square", 0.04, 0, 150),
+    undo: () => tone(420, 0.12, "triangle", 0.07, 0, 300),
+    hint: () => { tone(784, 0.12, "sine", 0.07, 0); tone(1046, 0.18, "sine", 0.06, 0.07); },
+    shuffle: () => { [320, 440, 380, 520].forEach((f, i) => tone(f, 0.06, "triangle", 0.06, i * 0.04)); },
+    restart: () => { tone(392, 0.09, "triangle", 0.07, 0); tone(523, 0.14, "triangle", 0.07, 0.07); },
+    tick: () => tone(880, 0.04, "sine", 0.04, 0)
+  };
+
+  // Knit V-stitch pattern tile cache
+  const knitTileCache = {};
+  function getKnitPattern(ctx, hex) {
+    if (knitTileCache[hex]) return knitTileCache[hex];
+    const tile = document.createElement("canvas");
+    const S = 34;
+    tile.width = S;
+    tile.height = S;
+    const t = tile.getContext("2d");
+    t.fillStyle = hex;
+    t.fillRect(0, 0, S, S);
+
+    const cols = 2, rows = 2, cw = S / cols, ch = S / rows;
+    for (let r = 0; r <= rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = c * cw, y0 = (r - 0.5) * ch, mx = x0 + cw / 2;
+        t.lineCap = "round";
+        t.lineJoin = "round";
+        t.strokeStyle = "rgba(35,20,10,0.28)";
+        t.lineWidth = 3.6;
+        t.beginPath();
+        t.moveTo(x0 + 2, y0 + 3);
+        t.quadraticCurveTo(x0 + cw * 0.22, y0 + ch * 0.58, mx - 1, y0 + ch - 1);
+        t.moveTo(x0 + cw - 2, y0 + 3);
+        t.quadraticCurveTo(x0 + cw * 0.78, y0 + ch * 0.58, mx + 1, y0 + ch - 1);
+        t.stroke();
+
+        t.strokeStyle = "rgba(255,255,255,0.34)";
+        t.lineWidth = 2.2;
+        t.beginPath();
+        t.moveTo(x0 + 4.5, y0 + 3);
+        t.quadraticCurveTo(x0 + cw * 0.28, y0 + ch * 0.48, mx - 2, y0 + ch - 4);
+        t.moveTo(x0 + cw - 4.5, y0 + 3);
+        t.quadraticCurveTo(x0 + cw * 0.72, y0 + ch * 0.48, mx + 2, y0 + ch - 4);
+        t.stroke();
+      }
+    }
+    const pat = ctx.createPattern(tile, "repeat");
+    knitTileCache[hex] = pat;
+    return pat;
+  }
+
+  // Handcrafted level artworks (Level 1 = Kitten & Flower from your photo!)
+  function circlePath(ctx, cx, cy, r, w, h) {
+    ctx.arc(cx * w, cy * h, r * Math.min(w, h), 0, Math.PI * 2);
+  }
+  function polyPath(ctx, pts, w, h) {
+    ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+    ctx.closePath();
+  }
+  function flowerPetals(cx, cy, distX, distY, rad) {
+    const arr = [];
+    for (let i = 0; i < 6; i++) {
+      const a = i * (Math.PI / 3) - Math.PI / 6;
+      arr.push({ type: "circle", cx: cx + Math.cos(a) * distX, cy: cy + Math.sin(a) * distY, r: rad });
+    }
+    return arr;
+  }
+
+  function traceShapes(ctx, shapes, w, h) {
+    ctx.beginPath();
+    shapes.forEach(s => {
+      if (s.type === "circle") {
+        ctx.moveTo((s.cx * w) + (s.r * Math.min(w, h)), s.cy * h);
+        circlePath(ctx, s.cx, s.cy, s.r, w, h);
+      } else if (s.type === "ellipse") {
+        ctx.moveTo((s.cx + s.rx) * w, s.cy * h);
+        ctx.ellipse(s.cx * w, s.cy * h, s.rx * w, s.ry * h, 0, 0, Math.PI * 2);
+      } else if (s.type === "poly") {
+        polyPath(ctx, s.pts, w, h);
+      } else if (s.type === "rect") {
+        ctx.rect(s.x * w, s.y * h, s.w * w, s.h * h);
+      } else if (s.type === "custom") {
+        s.fn(ctx, w, h);
+      }
+    });
+  }
+
+  const LEVELS = [
+    {
+      id: 1, name: "Kitten & Flower", cap: 6, time: 0, reward: 800,
+      colors: ["PINK", "ORANGE", "GREEN", "YELLOW"],
+      regions: [
+        { name: "Ear & Petals", weight: 25, target: [0.54, 0.40], shapes: [
+          { type: "custom", fn: (c, w, h) => {
+            c.moveTo(0.24*w,0.37*h); c.bezierCurveTo(0.20*w,0.25*h,0.21*w,0.13*h,0.27*w,0.13*h);
+            c.bezierCurveTo(0.32*w,0.13*h,0.39*w,0.22*h,0.42*w,0.27*h);
+            c.bezierCurveTo(0.35*w,0.30*h,0.29*w,0.34*h,0.24*w,0.37*h); c.closePath();
+          }},
+          ...flowerPetals(0.74, 0.56, 0.115, 0.135, 0.088)
+        ]},
+        { name: "Fluffy Cheek", weight: 30, target: [0.26, 0.50], shapes: [
+          { type: "custom", fn: (c, w, h) => {
+            c.moveTo(0.24*w,0.37*h); c.bezierCurveTo(0.20*w,0.41*h,0.14*w,0.43*h,0.16*w,0.48*h);
+            c.bezierCurveTo(0.18*w,0.52*h,0.14*w,0.55*h,0.19*w,0.59*h);
+            c.bezierCurveTo(0.25*w,0.64*h,0.36*w,0.66*h,0.43*w,0.63*h);
+            c.bezierCurveTo(0.38*w,0.57*h,0.33*w,0.49*h,0.34*w,0.38*h);
+            c.bezierCurveTo(0.30*w,0.36*h,0.27*w,0.36*h,0.24*w,0.37*h); c.closePath();
+          }}
+        ]},
+        { name: "Garden Leaves", weight: 25, target: [0.74, 0.80], shapes: [
+          { type: "custom", fn: (c, w, h) => {
+            c.moveTo(0.08*w,0.96*h); c.lineTo(0.08*w,0.80*h);
+            c.bezierCurveTo(0.11*w,0.72*h,0.16*w,0.75*h,0.17*w,0.81*h);
+            c.bezierCurveTo(0.13*w,0.70*h,0.12*w,0.58*h,0.18*w,0.60*h);
+            c.bezierCurveTo(0.22*w,0.62*h,0.25*w,0.72*h,0.27*w,0.80*h);
+            c.lineTo(0.33*w,0.96*h); c.closePath();
+          }},
+          { type: "rect", x: 0.722, y: 0.64, w: 0.036, h: 0.32 },
+          { type: "ellipse", cx: 0.65, cy: 0.79, rx: 0.085, ry: 0.048 },
+          { type: "ellipse", cx: 0.83, cy: 0.78, rx: 0.085, ry: 0.048 }
+        ]},
+        { name: "Flower Center", weight: 20, target: [0.74, 0.56], shapes: [
+          { type: "circle", cx: 0.74, cy: 0.56, r: 0.068 }
+        ]}
+      ],
+      details: (c, w, h, sw) => {
+        const ink = "rgba(74,60,51,0.84)";
+        c.strokeStyle = ink; c.fillStyle = ink; c.lineCap = "round"; c.lineJoin = "round";
+        c.lineWidth = sw * 1.05;
+        // Right ear
+        c.beginPath(); c.moveTo(0.55*w,0.27*h); c.bezierCurveTo(0.62*w,0.17*h,0.72*w,0.12*h,0.75*w,0.17*h); c.bezierCurveTo(0.77*w,0.23*h,0.73*w,0.34*h,0.69*w,0.38*h); c.stroke();
+        // Crown & cheek
+        c.beginPath(); c.moveTo(0.39*w,0.27*h); c.bezierCurveTo(0.45*w,0.23*h,0.53*w,0.23*h,0.59*w,0.27*h); c.stroke();
+        c.beginPath(); c.moveTo(0.69*w,0.38*h); c.bezierCurveTo(0.73*w,0.44*h,0.72*w,0.52*h,0.63*w,0.58*h); c.bezierCurveTo(0.56*w,0.63*h,0.48*w,0.64*h,0.41*w,0.62*h); c.stroke();
+        // Body & paw
+        c.beginPath(); c.moveTo(0.28*w,0.61*h); c.bezierCurveTo(0.22*w,0.71*h,0.22*w,0.86*h,0.26*w,0.94*h); c.stroke();
+        c.beginPath(); c.moveTo(0.59*w,0.60*h); c.bezierCurveTo(0.63*w,0.70*h,0.63*w,0.84*h,0.59*w,0.94*h); c.stroke();
+        c.lineWidth = sw * 0.78;
+        c.beginPath(); c.moveTo(0.40*w,0.93*h); c.bezierCurveTo(0.39*w,0.78*h,0.48*w,0.76*h,0.50*w,0.93*h); c.stroke();
+        // Forehead stripes
+        c.beginPath(); c.moveTo(0.46*w,0.25*h); c.lineTo(0.44*w,0.34*h); c.moveTo(0.52*w,0.25*h); c.lineTo(0.51*w,0.33*h); c.stroke();
+        // Big sparkling eyes
+        const er = Math.min(w, h) * 0.056;
+        [[0.42,0.45,1],[0.61,0.42,0.94]].forEach(([ex, ey, sc]) => {
+          c.fillStyle = ink; c.beginPath(); c.arc(ex*w, ey*h, er*sc, 0, Math.PI*2); c.fill();
+          c.fillStyle = "#FAF5EA";
+          c.beginPath(); c.arc(ex*w - er*0.26, ey*h - er*0.26, er*0.38*sc, 0, Math.PI*2); c.fill();
+          c.beginPath(); c.arc(ex*w + er*0.28, ey*h + er*0.24, er*0.18*sc, 0, Math.PI*2); c.fill();
+        });
+        // Smile, nose & whiskers
+        c.fillStyle = ink; c.beginPath(); c.arc(0.54*w, 0.49*h, sw*0.7, 0, Math.PI*2); c.fill();
+        c.beginPath(); c.moveTo(0.49*w,0.54*h); c.bezierCurveTo(0.52*w,0.60*h,0.59*w,0.59*h,0.60*w,0.52*h); c.stroke();
+        c.beginPath();
+        c.moveTo(0.67*w,0.43*h); c.lineTo(0.79*w,0.40*h);
+        c.moveTo(0.69*w,0.47*h); c.lineTo(0.80*w,0.46*h);
+        c.stroke();
+      }
+    },
+    {
+      id: 2, name: "Garden Flower", cap: 5, time: 95, reward: 850,
+      colors: ["PINK", "YELLOW", "GREEN", "BLUE"],
+      regions: [
+        { name: "Petals", weight: 34, target: [0.5, 0.3], shapes: flowerPetals(0.5, 0.42, 0.17, 0.19, 0.115) },
+        { name: "Center", weight: 16, target: [0.5, 0.42], shapes: [{ type: "circle", cx: 0.5, cy: 0.42, r: 0.11 }] },
+        { name: "Stem & Leaf", weight: 18, target: [0.5, 0.74], shapes: [
+          { type: "rect", x: 0.47, y: 0.56, w: 0.06, h: 0.35 },
+          { type: "ellipse", cx: 0.66, cy: 0.74, rx: 0.14, ry: 0.065 }
+        ]},
+        { name: "Sky", weight: 32, bg: true, target: [0.2, 0.2], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 3, name: "Sweet Cupcake", cap: 5, time: 90, reward: 900,
+      colors: ["PINK", "BROWN", "YELLOW", "BLUE"],
+      regions: [
+        { name: "Frosting", weight: 30, target: [0.5, 0.36], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.38, rx: 0.27, ry: 0.20 }] },
+        { name: "Wrapper", weight: 28, target: [0.5, 0.68], shapes: [{ type: "poly", pts: [[0.26,0.48],[0.74,0.48],[0.67,0.84],[0.33,0.84]] }] },
+        { name: "Cherry", weight: 12, target: [0.5, 0.18], shapes: [{ type: "circle", cx: 0.5, cy: 0.18, r: 0.075 }] },
+        { name: "Wall", weight: 30, bg: true, target: [0.18, 0.2], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 4, name: "Butterfly", cap: 5, time: 85, reward: 950,
+      colors: ["PURPLE", "ORANGE", "BROWN", "PINK", "BLUE"],
+      regions: [
+        { name: "Left Wing", weight: 24, target: [0.29, 0.42], shapes: [{ type: "ellipse", cx: 0.31, cy: 0.40, rx: 0.17, ry: 0.16 }, { type: "ellipse", cx: 0.33, cy: 0.64, rx: 0.12, ry: 0.12 }] },
+        { name: "Right Wing", weight: 24, target: [0.71, 0.42], shapes: [{ type: "ellipse", cx: 0.69, cy: 0.40, rx: 0.17, ry: 0.16 }, { type: "ellipse", cx: 0.67, cy: 0.64, rx: 0.12, ry: 0.12 }] },
+        { name: "Body", weight: 12, target: [0.5, 0.5], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.52, rx: 0.055, ry: 0.24 }] },
+        { name: "Spots", weight: 12, target: [0.3, 0.39], shapes: [{ type: "circle", cx: 0.30, cy: 0.39, r: 0.055 }, { type: "circle", cx: 0.70, cy: 0.39, r: 0.055 }] },
+        { name: "Sky", weight: 28, bg: true, target: [0.16, 0.16], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 5, name: "Cozy House", cap: 5, time: 80, reward: 1000,
+      colors: ["RED", "CREAM", "BROWN", "GREEN", "BLUE"],
+      regions: [
+        { name: "Roof", weight: 22, target: [0.5, 0.32], shapes: [{ type: "poly", pts: [[0.18,0.46],[0.50,0.16],[0.82,0.46]] }] },
+        { name: "Walls", weight: 26, target: [0.5, 0.64], shapes: [{ type: "rect", x: 0.24, y: 0.46, w: 0.52, h: 0.36 }] },
+        { name: "Door", weight: 12, target: [0.5, 0.70], shapes: [{ type: "rect", x: 0.43, y: 0.60, w: 0.14, h: 0.22 }] },
+        { name: "Lawn", weight: 16, target: [0.5, 0.9], shapes: [{ type: "rect", x: 0, y: 0.82, w: 1, h: 0.18 }] },
+        { name: "Sky", weight: 24, bg: true, target: [0.16, 0.18], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 6, name: "Heart Quilt", cap: 5, time: 75, reward: 1050,
+      colors: ["RED", "PINK", "YELLOW", "GREEN", "BLUE"],
+      regions: [
+        { name: "Big Heart", weight: 30, target: [0.5, 0.5], shapes: [
+          { type: "circle", cx: 0.39, cy: 0.40, r: 0.16 },
+          { type: "circle", cx: 0.61, cy: 0.40, r: 0.16 },
+          { type: "poly", pts: [[0.24,0.44],[0.76,0.44],[0.50,0.80]] }
+        ]},
+        { name: "Inner Heart", weight: 16, target: [0.5, 0.5], shapes: [
+          { type: "circle", cx: 0.44, cy: 0.44, r: 0.08 },
+          { type: "circle", cx: 0.56, cy: 0.44, r: 0.08 },
+          { type: "poly", pts: [[0.36,0.47],[0.64,0.47],[0.50,0.68]] }
+        ]},
+        { name: "Sun Dot", weight: 12, target: [0.82, 0.2], shapes: [{ type: "circle", cx: 0.82, cy: 0.20, r: 0.08 }] },
+        { name: "Grass", weight: 16, target: [0.5, 0.9], shapes: [{ type: "rect", x: 0, y: 0.84, w: 1, h: 0.16 }] },
+        { name: "Sky", weight: 26, bg: true, target: [0.16, 0.18], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 7, name: "Rainbow", cap: 4, time: 70, reward: 1150,
+      colors: ["RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "PURPLE"],
+      regions: [
+        { name: "Band 1", weight: 16, target: [0.5, 0.28], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.88, rx: 0.46, ry: 0.62 }] },
+        { name: "Band 2", weight: 16, target: [0.5, 0.36], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.88, rx: 0.39, ry: 0.53 }] },
+        { name: "Band 3", weight: 16, target: [0.5, 0.44], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.88, rx: 0.32, ry: 0.44 }] },
+        { name: "Band 4", weight: 16, target: [0.5, 0.54], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.88, rx: 0.25, ry: 0.35 }] },
+        { name: "Band 5", weight: 16, target: [0.5, 0.64], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.88, rx: 0.18, ry: 0.26 }] },
+        { name: "Sky", weight: 20, bg: true, target: [0.15, 0.18], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 8, name: "Sailboat", cap: 4, time: 65, reward: 1250,
+      colors: ["RED", "CREAM", "YELLOW", "TEAL", "BLUE", "BROWN"],
+      regions: [
+        { name: "Hull", weight: 20, target: [0.5, 0.72], shapes: [{ type: "poly", pts: [[0.22,0.64],[0.78,0.64],[0.68,0.78],[0.32,0.78]] }] },
+        { name: "Main Sail", weight: 18, target: [0.40, 0.46], shapes: [{ type: "poly", pts: [[0.50,0.18],[0.50,0.62],[0.26,0.62]] }] },
+        { name: "Sun", weight: 12, target: [0.80, 0.22], shapes: [{ type: "circle", cx: 0.80, cy: 0.22, r: 0.085 }] },
+        { name: "Sea", weight: 18, target: [0.5, 0.88], shapes: [{ type: "rect", x: 0, y: 0.76, w: 1, h: 0.24 }] },
+        { name: "Sky", weight: 18, bg: true, target: [0.18, 0.18], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] },
+        { name: "Jib Sail", weight: 14, target: [0.60, 0.48], shapes: [{ type: "poly", pts: [[0.52,0.26],[0.74,0.62],[0.52,0.62]] }] }
+      ]
+    },
+    {
+      id: 9, name: "Teddy Bear", cap: 4, time: 60, reward: 1350,
+      colors: ["BROWN", "CREAM", "PINK", "RED", "TEAL", "BLUE"],
+      regions: [
+        { name: "Head", weight: 24, target: [0.5, 0.50], shapes: [{ type: "circle", cx: 0.5, cy: 0.50, r: 0.26 }] },
+        { name: "Muzzle", weight: 14, target: [0.5, 0.58], shapes: [{ type: "ellipse", cx: 0.5, cy: 0.58, rx: 0.11, ry: 0.085 }] },
+        { name: "Ears", weight: 12, target: [0.30, 0.26], shapes: [{ type: "circle", cx: 0.30, cy: 0.26, r: 0.09 }, { type: "circle", cx: 0.70, cy: 0.26, r: 0.09 }] },
+        { name: "Nose", weight: 10, target: [0.5, 0.55], shapes: [{ type: "circle", cx: 0.5, cy: 0.55, r: 0.04 }] },
+        { name: "Bowtie", weight: 14, target: [0.5, 0.80], shapes: [{ type: "poly", pts: [[0.34,0.74],[0.50,0.80],[0.34,0.86]] }, { type: "poly", pts: [[0.66,0.74],[0.50,0.80],[0.66,0.86]] }] },
+        { name: "Wall", weight: 26, bg: true, target: [0.16, 0.18], shapes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1 }] }
+      ]
+    },
+    {
+      id: 10, name: "Pinwheel", cap: 4, time: 58, reward: 1500,
+      colors: ["RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "PURPLE"],
+      regions: Array.from({ length: 6 }, (_, i) => {
+        const a0 = i * Math.PI / 3, a1 = (i + 1) * Math.PI / 3, r = 0.36;
+        const pts = [[0.5, 0.5]];
+        for (let s = 0; s <= 5; s++) {
+          const a = a0 + (a1 - a0) * (s / 5);
+          pts.push([0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r * 1.05]);
+        }
+        return {
+          name: "Panel " + (i + 1),
+          weight: i < 4 ? 17 : 16,
+          target: [0.5 + Math.cos((a0 + a1) / 2) * 0.2, 0.5 + Math.sin((a0 + a1) / 2) * 0.2],
+          shapes: [{ type: "poly", pts }]
+        };
+      })
+    }
+  ];
+
+  // Runtime state
+  let levelIdx = 0;
+  let shelf = [];
+  let storage = [];
+  let regions = [];
+  let undoStack = [];
+  let hintedIds = new Set();
+  let comboStreak = 0;
+  let comboBonusCoins = 0;
+  let comboEndAt = 0;
+  let timerLeft = 0;
+  let lastTick = 0;
+  let failPending = false;
+  let gameEnded = false;
+  let particles = [];
+  let threads = [];
+  let confetti = [];
+  let dashOffset = 0;
+
+  // DOM refs
+  const artCanvas = document.getElementById("artCanvas");
+  const artCtx = artCanvas.getContext("2d");
+  const vfxCanvas = document.getElementById("vfxCanvas");
+  const vfxCtx = vfxCanvas.getContext("2d");
+  const storageRail = document.getElementById("storageRail");
+  const shelfCols = document.getElementById("shelfCols");
+  const woodFrame = document.getElementById("woodFrame");
+  const progressFill = document.getElementById("progressFill");
+  const progressPct = document.getElementById("progressPct");
+  const levelMeta = document.getElementById("levelMeta");
+  const levelName = document.getElementById("levelName");
+  const coinsText = document.getElementById("coinsText");
+  const bitsText = document.getElementById("bitsText");
+  const comboPill = document.getElementById("comboPill");
+  const comboText = document.getElementById("comboText");
+  const comboBar = document.getElementById("comboBar");
+  const soundBtn = document.getElementById("soundBtn");
+  const toastEl = document.getElementById("toast");
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1350);
+  }
+
+  // Deterministic spool SVG generator matching our cozy wooden spools
+  function spoolSVG(colorKey, cls = "", glowing = false) {
+    const c = COLORS[colorKey];
+    const gClass = glowing ? " glow" : "";
+    return `<svg class="spool ${cls}${gClass}" viewBox="0 0 60 60" aria-hidden="true">
+      <ellipse cx="30" cy="52" rx="20" ry="4.5" fill="rgba(45,26,11,0.28)"/>
+      <rect x="11" y="11" width="38" height="36" rx="5" fill="${c.base}"/>
+      <rect x="18" y="11" width="10" height="36" fill="${c.hi}" opacity="0.45"/>
+      <rect x="40" y="11" width="9" height="36" rx="4" fill="${c.sh}" opacity="0.42"/>
+      <g stroke="${c.sh}" stroke-width="2" stroke-linecap="round" opacity="0.5">
+        <line x1="12" y1="18" x2="48" y2="20"/>
+        <line x1="12" y1="24" x2="48" y2="26"/>
+        <line x1="12" y1="30" x2="48" y2="32"/>
+        <line x1="12" y1="36" x2="48" y2="38"/>
+        <line x1="12" y1="42" x2="48" y2="44"/>
+      </g>
+      <rect x="7" y="42" width="46" height="9" rx="4.5" fill="#C48B47" stroke="#6B421B" stroke-width="1.6"/>
+      <rect x="7" y="6" width="46" height="9" rx="4.5" fill="#DCA966" stroke="#6B421B" stroke-width="1.6"/>
+      <ellipse cx="30" cy="10.5" rx="6" ry="2" fill="#6B421B" opacity="0.6"/>
+    </svg>`;
+  }
+
+  function buildSpoolsForLevel(lv) {
+    const pool = [];
+    lv.colors.forEach(c => { pool.push(c, c, c); });
+    if (lv.id === 1) {
+      // Friendly tutorial ordering: 3 Pink right at front across cols 0,1,2
+      return pool.map((color, i) => ({ id: 102 + i, color }));
+    }
+    // Seeded shuffle + anti-clustering
+    let seed = lv.id * 997 + 31;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    for (let i = 1; i < pool.length; i++) {
+      if (pool[i] === pool[i - 1]) {
+        const swap = pool.findIndex((c, idx) => idx >= i + 2 && c !== pool[i - 1]);
+        if (swap !== -1) [pool[i], pool[swap]] = [pool[swap], pool[i]];
+      }
+    }
+    return pool.map((color, i) => ({ id: lv.id * 100 + i + 1, color }));
+  }
+
+  function loadLevel(idx) {
+    levelIdx = (idx + LEVELS.length) % LEVELS.length;
+    const lv = LEVELS[levelIdx];
+    shelf = buildSpoolsForLevel(lv);
+    storage = [];
+    undoStack = [];
+    hintedIds.clear();
+    regions = lv.regions.map(r => ({ ...r, done: false, color: null, reveal: 0 }));
+    comboStreak = 0;
+    comboBonusCoins = 0;
+    comboEndAt = 0;
+    timerLeft = lv.time;
+    lastTick = performance.now();
+    failPending = false;
+    gameEnded = false;
+    confetti = [];
+    woodFrame.classList.remove("glowing");
+    document.getElementById("victoryOverlay").classList.remove("show");
+    document.getElementById("failOverlay").classList.remove("show");
+    document.getElementById("levelsOverlay").classList.remove("show");
+    renderUI();
+  }
+
+  function getProgress() {
+    const total = regions.reduce((s, r) => s + r.weight, 0) || 100;
+    const done = regions.reduce((s, r) => s + (r.done ? r.weight : 0), 0);
+    return Math.min(100, Math.round((done / total) * 100));
+  }
+
+  function getPairColors() {
+    const counts = {};
+    storage.forEach(s => { counts[s.color] = (counts[s.color] || 0) + 1; });
+    return new Set(Object.keys(counts).filter(k => counts[k] >= 2));
+  }
+
+  function getColumns() {
+    const cols = Array.from({ length: SHELF_COLS }, () => []);
+    [...shelf].sort((a, b) => a.id - b.id).forEach(item => {
+      cols[item.id % SHELF_COLS].push(item);
+    });
+    return cols;
+  }
+
+  function renderUI() {
+    const lv = LEVELS[levelIdx];
+    const pct = getProgress();
+    levelName.textContent = lv.name;
+    const timerHtml = lv.time > 0
+      ? ` · <span class="${timerLeft <= 10 ? "timer-warn" : ""}">${Math.floor(timerLeft/60)}:${String(Math.floor(timerLeft%60)).padStart(2,"0")}</span>`
+      : "";
+    levelMeta.innerHTML = `Level ${lv.id} · ${shelf.length} left${timerHtml}`;
+    progressFill.style.width = pct + "%";
+    progressPct.textContent = pct + "%";
+    coinsText.textContent = save.coins;
+    bitsText.textContent = save.bits;
+    soundBtn.textContent = save.sound ? "🔊" : "🔇";
+    soundBtn.classList.toggle("muted", !save.sound);
+
+    const pairs = getPairColors();
+
+    // Holding rail
+    storageRail.innerHTML = "";
+    for (let i = 0; i < lv.cap; i++) {
+      const slot = document.createElement("div");
+      const item = storage[i];
+      const isPair = item && pairs.has(item.color);
+      slot.className = "slot" + (isPair ? " pair-ready" : "");
+      if (item) {
+        slot.innerHTML = (isPair ? `<span class="slot-dot"></span>` : "") + spoolSVG(item.color, "sm", isPair);
+      }
+      storageRail.appendChild(slot);
+    }
+
+    // Stacked 6-column shelf
+    const cols = getColumns();
+    shelfCols.innerHTML = "";
+    cols.forEach((items, colIdx) => {
+      const col = document.createElement("div");
+      col.className = "col" + (items.length === 0 ? " empty" : "");
+      if (items.length > 0) {
+        const front = items[0];
+        const back1 = items[1];
+        const back2 = items[2];
+        const waiting = items.length - 1;
+        const tripleReady = pairs.has(front.color);
+        const hinted = hintedIds.has(front.id);
+        const hiddenHint = items.slice(1).some(it => hintedIds.has(it.id));
+
+        col.innerHTML = `
+          <div class="stack">
+            ${back2 ? `<div class="stack-back2">${spoolSVG(back2.color, "", hintedIds.has(back2.id))}</div>` : ""}
+            ${back1 ? `<div class="stack-back1">${spoolSVG(back1.color, "", hintedIds.has(back1.id))}</div>` : ""}
+            <div class="stack-front${tripleReady ? " triple-ready" : ""}" style="animation-delay:${-colIdx * 0.35}s">
+              ${spoolSVG(front.color, "", hinted || tripleReady)}
+            </div>
+          </div>
+          <div class="col-count${hiddenHint ? " hinted" : ""}">${waiting > 0 ? (hiddenHint ? "• +" + waiting : "+" + waiting) : ""}</div>
+        `;
+        col.addEventListener("click", () => onTapSpool(front.id));
+      }
+      shelfCols.appendChild(col);
+    });
+  }
+
+  function isDeadlocked() {
+    const lv = LEVELS[levelIdx];
+    if (storage.length < lv.cap) return false;
+    const fronts = getColumns().map(c => c[0]).filter(Boolean);
+    const counts = {};
+    storage.forEach(s => counts[s.color] = (counts[s.color] || 0) + 1);
+    return !fronts.some(f => (counts[f.color] || 0) >= 2);
+  }
+
+  function triggerFail(reason) {
+    if (gameEnded) return;
+    gameEnded = true;
+    failPending = false;
+    comboStreak = 0;
+    comboEndAt = 0;
+    sfx.fail();
+    document.getElementById("failTitle").textContent = reason === "time" ? "Time's Up!" : "All Slots Full!";
+    document.getElementById("failBody").textContent = reason === "time"
+      ? "The stitching timer ran out before the pattern was finished."
+      : "The holding rail is completely full with no matching yarn left to clear.";
+    document.getElementById("failUndoBtn").style.display = (undoStack.length > 0 && save.coins >= COSTS.undo) ? "block" : "none";
+    document.getElementById("failOverlay").classList.add("show");
+  }
+
+  function onTapSpool(id) {
+    if (gameEnded || failPending) return;
+    const lv = LEVELS[levelIdx];
+    const item = shelf.find(s => s.id === id);
+    if (!item) return;
+
+    const matchingInStorage = storage.filter(s => s.color === item.color).length;
+    if (storage.length >= lv.cap && matchingInStorage < 2) {
+      sfx.err();
+      storageRail.classList.remove("shake");
+      void storageRail.offsetWidth;
+      storageRail.classList.add("shake");
+      showToast("Storage full!");
+      return;
+    }
+
+    // Save undo snapshot
+    undoStack.push({
+      shelf: shelf.map(s => ({ ...s })),
+      storage: storage.map(s => ({ ...s })),
+      regions: regions.map(r => ({ ...r }))
+    });
+    if (undoStack.length > 20) undoStack.shift();
+
+    hintedIds.delete(id);
+    shelf = shelf.filter(s => s.id !== id);
+    storage.push(item);
+
+    const same = storage.filter(s => s.color === item.color);
+    if (same.length >= 3) {
+      // Remove 3 matching spools -> Triple Match!
+      let removed = 0;
+      storage = storage.filter(s => {
+        if (s.color === item.color && removed < 3) { removed++; return false; }
+        return true;
+      });
+      handleTripleMatch(item.color);
+    } else {
+      sfx.tap();
+      if (isDeadlocked()) {
+        failPending = true;
+        renderUI();
+        setTimeout(() => { if (!gameEnded) triggerFail("slots"); }, 600);
+        return;
+      }
+    }
+    renderUI();
+  }
+
+  function handleTripleMatch(colorKey) {
+    const now = performance.now();
+    if (now < comboEndAt) comboStreak = Math.min(comboStreak + 1, 5);
+    else comboStreak = 1;
+    comboEndAt = now + COMBO_WINDOW_MS;
+
+    const mult = comboStreak;
+    if (mult >= 2) {
+      const bonus = 25 * mult;
+      save.coins += bonus;
+      comboBonusCoins += bonus;
+      persist();
+      comboPill.classList.add("active", "pop");
+      comboText.textContent = `★ ${mult}× Streak · +${bonus} ♥`;
+      setTimeout(() => comboPill.classList.remove("pop"), 220);
+    }
+
+    sfx.match(mult);
+    spawnCelebration(colorKey, mult);
+
+    // Fill next unfinished region
+    const targetRegion = regions.find(r => !r.done);
+    if (targetRegion) {
+      targetRegion.done = true;
+      targetRegion.color = colorKey;
+      targetRegion.reveal = 0;
+      const railRect = storageRail.getBoundingClientRect();
+      const artRect = artCanvas.getBoundingClientRect();
+      threads.push({
+        color: COLORS[colorKey],
+        sx: railRect.left + railRect.width / 2,
+        sy: railRect.top + railRect.height / 2,
+        ex: artRect.left + artRect.width * targetRegion.target[0],
+        ey: artRect.top + artRect.height * targetRegion.target[1],
+        t: 0
+      });
+    }
+
+    if (regions.every(r => r.done)) {
+      gameEnded = true;
+      woodFrame.classList.add("glowing");
+      const lv = LEVELS[levelIdx];
+      save.coins += lv.reward;
+      save.bits += lv.colors.length * 3;
+      if (!save.completed.includes(lv.id)) save.completed.push(lv.id);
+      persist();
+      spawnConfetti();
+      sfx.win();
+      setTimeout(() => {
+        document.getElementById("victorySub").textContent = `${lv.name} is stitched & saved!`;
+        document.getElementById("vCoins").textContent = `+${lv.reward}`;
+        document.getElementById("vBits").textContent = `+${lv.colors.length * 3} Bits`;
+        const vc = document.getElementById("vCombo");
+        if (comboBonusCoins > 0) { vc.style.display = "inline-block"; vc.textContent = `Combo +${comboBonusCoins}`; }
+        else vc.style.display = "none";
+        document.getElementById("victoryOverlay").classList.add("show");
+      }, 650);
+    }
+  }
+
+  function spawnCelebration(colorKey, mult) {
+    const c = COLORS[colorKey];
+    const rect = woodFrame.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const count = 16 + mult * 7;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 1.6 + Math.random() * 4.2;
+      const kind = i % 4 === 0 ? "heart" : (i % 4 === 1 ? "btn" : "star");
+      particles.push({
+        kind,
+        x: cx + (Math.random() - 0.5) * 140,
+        y: cy + (Math.random() - 0.5) * 80,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - (kind === "heart" ? 2.6 : 1.5),
+        size: kind === "heart" ? 9 + Math.random() * 8 : 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.16,
+        color: kind === "heart" ? "#EC5F73" : (kind === "star" ? "#FFD84D" : c.base),
+        life: 0,
+        maxLife: 46 + Math.random() * 34
+      });
+    }
+  }
+
+  function spawnConfetti() {
+    const pal = Object.values(COLORS).map(c => c.base);
+    for (let i = 0; i < 65; i++) {
+      confetti.push({
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: 2.5 + Math.random() * 3.5,
+        sz: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: pal[i % pal.length]
+      });
+    }
+  }
+
+  // Controls
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (!undoStack.length) { sfx.err(); showToast("Nothing to undo yet"); return; }
+    if (save.coins < COSTS.undo) { sfx.err(); showToast("Need 60 coins"); return; }
+    const snap = undoStack.pop();
+    shelf = snap.shelf; storage = snap.storage; regions = snap.regions;
+    save.coins -= COSTS.undo; persist();
+    failPending = false; gameEnded = false;
+    document.getElementById("failOverlay").classList.remove("show");
+    sfx.undo();
+    renderUI();
+  });
+
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    if (gameEnded) return;
+    if (save.coins < COSTS.hint) { sfx.err(); showToast("Need 90 coins"); return; }
+    const pairs = [...getPairColors()];
+    const targetColor = pairs[0] || shelf[0]?.color;
+    if (!targetColor) return;
+    save.coins -= COSTS.hint; persist();
+    hintedIds = new Set(shelf.filter(s => s.color === targetColor).slice(0, 3).map(s => s.id));
+    sfx.hint();
+    showToast(`Match ${COLORS[targetColor].name}!`);
+    renderUI();
+  });
+
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    if (gameEnded || shelf.length < 2) return;
+    if (save.coins < COSTS.shuffle) { sfx.err(); showToast("Need 80 coins"); return; }
+    save.coins -= COSTS.shuffle; persist();
+    const colors = shelf.map(s => s.color);
+    for (let i = colors.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [colors[i], colors[j]] = [colors[j], colors[i]];
+    }
+    shelf = shelf.map((s, i) => ({ ...s, color: colors[i] }));
+    hintedIds.clear();
+    sfx.shuffle();
+    showToast("Spools shuffled!");
+    renderUI();
+  });
+
+  document.getElementById("soundBtn").addEventListener("click", () => {
+    save.sound = !save.sound; persist();
+    if (save.sound) sfx.tap();
+    renderUI();
+  });
+  document.getElementById("restartBtn").addEventListener("click", () => { sfx.restart(); loadLevel(levelIdx); });
+  document.getElementById("failRestartBtn").addEventListener("click", () => { sfx.restart(); loadLevel(levelIdx); });
+  document.getElementById("failUndoBtn").addEventListener("click", () => document.getElementById("undoBtn").click());
+  document.getElementById("nextLevelBtn").addEventListener("click", () => { sfx.tap(); loadLevel(levelIdx + 1); });
+  document.getElementById("replayVictoryBtn").addEventListener("click", () => { sfx.restart(); loadLevel(levelIdx); });
+
+  document.getElementById("levelsBtn").addEventListener("click", () => {
+    const grid = document.getElementById("levelGrid");
+    grid.innerHTML = "";
+    LEVELS.forEach((lv, i) => {
+      const b = document.createElement("button");
+      b.className = "lv-btn" + (save.completed.includes(lv.id) ? " done" : "") + (i === levelIdx ? " current" : "");
+      b.textContent = lv.id;
+      b.title = lv.name;
+      b.addEventListener("click", () => { sfx.tap(); loadLevel(i); });
+      grid.appendChild(b);
+    });
+    document.getElementById("levelsOverlay").classList.add("show");
+  });
+  document.getElementById("closeLevelsBtn").addEventListener("click", () => {
+    document.getElementById("levelsOverlay").classList.remove("show");
+  });
+
+  // Resize canvases cleanly
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = artCanvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      artCanvas.width = Math.round(rect.width * dpr);
+      artCanvas.height = Math.round(rect.height * dpr);
+      artCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    vfxCanvas.width = Math.round(window.innerWidth * dpr);
+    vfxCanvas.height = Math.round(window.innerHeight * dpr);
+    vfxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvases);
+
+  function drawHeart(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#9D2B3B";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.72);
+    ctx.bezierCurveTo(-r * 1.15, r * 0.1, -r * 1.1, -r * 0.9, 0, -r * 0.28);
+    ctx.bezierCurveTo(r * 1.1, -r * 0.9, r * 1.15, r * 0.1, 0, r * 0.72);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStar(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = i * Math.PI / 4;
+      const rad = i % 2 === 0 ? r : r * 0.38;
+      if (i === 0) ctx.moveTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+      else ctx.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawArt() {
+    const w = artCanvas.clientWidth;
+    const h = artCanvas.clientHeight;
+    if (w <= 1 || h <= 1) return;
+    const lv = LEVELS[levelIdx];
+    const sw = Math.max(2, Math.min(w, h) * 0.014);
+
+    // Cream chunky knitted cloth base
+    artCtx.fillStyle = getKnitPattern(artCtx, "#F3ECE0");
+    artCtx.fillRect(0, 0, w, h);
+
+    // Soft Aida cross-grid
+    const step = Math.max(16, Math.min(w, h) / 12);
+    artCtx.strokeStyle = "rgba(107,83,62,0.10)";
+    artCtx.lineWidth = 1;
+    artCtx.beginPath();
+    for (let gx = step; gx < w; gx += step) { artCtx.moveTo(gx, 0); artCtx.lineTo(gx, h); }
+    for (let gy = step; gy < h; gy += step) { artCtx.moveTo(0, gy); artCtx.lineTo(w, gy); }
+    artCtx.stroke();
+
+    const ordered = [...regions].sort((a, b) => (a.bg ? 0 : 1) - (b.bg ? 0 : 1));
+    const nextReg = regions.find(r => !r.done);
+
+    // Filled plush knitted shapes
+    ordered.forEach(reg => {
+      artCtx.save();
+      traceShapes(artCtx, reg.shapes, w, h);
+      artCtx.clip();
+      if (reg.done && reg.color) {
+        reg.reveal = Math.min(1, reg.reveal + 0.06);
+        artCtx.fillStyle = getKnitPattern(artCtx, COLORS[reg.color].base);
+        if (reg.reveal < 1) {
+          artCtx.beginPath();
+          const maxR = Math.hypot(w, h) * reg.reveal;
+          artCtx.arc(reg.target[0]*w, reg.target[1]*h, maxR, 0, Math.PI * 2);
+          artCtx.fill();
+        } else {
+          artCtx.fillRect(0, 0, w, h);
+        }
+        traceShapes(artCtx, reg.shapes, w, h);
+        artCtx.strokeStyle = "rgba(0,0,0,0.2)";
+        artCtx.lineWidth = sw * 2.1;
+        artCtx.stroke();
+      } else if (!reg.bg) {
+        artCtx.fillStyle = "rgba(181,168,151,0.10)";
+        artCtx.fill();
+      }
+      artCtx.restore();
+    });
+
+    // Stitched outlines (animated gold dashed highlight on next region)
+    ordered.forEach(reg => {
+      if (reg.bg) return;
+      artCtx.save();
+      traceShapes(artCtx, reg.shapes, w, h);
+      artCtx.lineJoin = "round";
+      artCtx.lineCap = "round";
+      if (reg.done) {
+        artCtx.setLineDash([]);
+        artCtx.strokeStyle = "#5A4C43";
+        artCtx.lineWidth = sw;
+        artCtx.stroke();
+      } else if (nextReg && reg === nextReg) {
+        artCtx.setLineDash([8, 6]);
+        artCtx.lineDashOffset = -dashOffset;
+        artCtx.strokeStyle = "#D69F34";
+        artCtx.lineWidth = sw * 1.25;
+        artCtx.stroke();
+      } else {
+        artCtx.setLineDash([7, 6]);
+        artCtx.strokeStyle = "rgba(115,100,89,0.65)";
+        artCtx.lineWidth = sw * 0.9;
+        artCtx.stroke();
+      }
+      artCtx.restore();
+    });
+
+    if (lv.details) lv.details(artCtx, w, h, sw);
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.1, (now - lastTick) / 1000);
+    lastTick = now;
+    dashOffset = (dashOffset + dt * 20) % 1000;
+
+    // Timer tick
+    const lv = LEVELS[levelIdx];
+    if (!gameEnded && !failPending && lv.time > 0) {
+      const prevSec = Math.ceil(timerLeft);
+      timerLeft = Math.max(0, timerLeft - dt);
+      const curSec = Math.ceil(timerLeft);
+      if (curSec !== prevSec) {
+        if (curSec > 0 && curSec <= 10) sfx.tick();
+        levelMeta.innerHTML = `Level ${lv.id} · ${shelf.length} left · <span class="${curSec <= 10 ? "timer-warn" : ""}">${Math.floor(curSec/60)}:${String(curSec%60).padStart(2,"0")}</span>`;
+      }
+      if (timerLeft <= 0) triggerFail("time");
+    }
+
+    // Combo decay bar
+    if (comboStreak >= 2 && now < comboEndAt && !gameEnded) {
+      comboBar.style.width = (((comboEndAt - now) / COMBO_WINDOW_MS) * 100) + "%";
+    } else if (comboStreak > 0 && now >= comboEndAt) {
+      comboStreak = 0;
+      comboPill.classList.remove("active");
+    }
+
+    drawArt();
+
+    // Render VFX overlay (threads, hearts, buttons, stars, confetti)
+    vfxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    threads = threads.filter(th => {
+      th.t += dt * 1.4;
+      if (th.t >= 1) return false;
+      const sway = Math.sin(th.t * Math.PI * 3) * 26;
+      const mx = (th.sx + th.ex) / 2 + sway;
+      const my = (th.sy + th.ey) / 2;
+      const p = Math.min(1, th.t / 0.72);
+      const q = th.t > 0.72 ? (th.t - 0.72) / 0.28 : 0;
+      vfxCtx.strokeStyle = th.color.base;
+      vfxCtx.lineWidth = 8 * (1 - q * 0.5);
+      vfxCtx.lineCap = "round";
+      vfxCtx.beginPath();
+      const x1 = th.sx + (mx - th.sx) * q, y1 = th.sy + (my - th.sy) * q;
+      const x2 = th.sx + (th.ex - th.sx) * p, y2 = th.sy + (th.ey - th.sy) * p;
+      vfxCtx.moveTo(x1, y1);
+      vfxCtx.quadraticCurveTo(mx, my, x2, y2);
+      vfxCtx.stroke();
+      vfxCtx.fillStyle = "#fff";
+      vfxCtx.beginPath(); vfxCtx.arc(x2, y2, 4, 0, Math.PI * 2); vfxCtx.fill();
+      return true;
+    });
+
+    particles = particles.filter(p => {
+      p.life++;
+      if (p.life >= p.maxLife) return false;
+      p.x += p.vx; p.y += p.vy; p.vy += p.kind === "heart" ? -0.02 : 0.08;
+      p.rot += p.vr;
+      vfxCtx.save();
+      vfxCtx.globalAlpha = 1 - p.life / p.maxLife;
+      if (p.kind === "heart") drawHeart(vfxCtx, p.x, p.y, p.size, p.color);
+      else if (p.kind === "star") drawStar(vfxCtx, p.x, p.y, p.size, p.color);
+      else {
+        vfxCtx.translate(p.x, p.y); vfxCtx.rotate(p.rot);
+        vfxCtx.fillStyle = p.color; vfxCtx.strokeStyle = "#FFF8EB"; vfxCtx.lineWidth = 1.5;
+        vfxCtx.beginPath(); vfxCtx.arc(0, 0, p.size, 0, Math.PI * 2); vfxCtx.fill(); vfxCtx.stroke();
+        vfxCtx.fillStyle = "#FFF8EB";
+        vfxCtx.beginPath(); vfxCtx.arc(-2, -1, 1.3, 0, Math.PI * 2); vfxCtx.arc(2, 1, 1.3, 0, Math.PI * 2); vfxCtx.fill();
+      }
+      vfxCtx.restore();
+      return true;
+    });
+
+    confetti = confetti.filter(cf => {
+      cf.x += cf.vx; cf.y += cf.vy; cf.rot += cf.vr;
+      if (cf.y > window.innerHeight + 30) return false;
+      vfxCtx.save();
+      vfxCtx.translate(cf.x, cf.y); vfxCtx.rotate(cf.rot);
+      vfxCtx.fillStyle = cf.color;
+      vfxCtx.fillRect(-cf.sz/2, -cf.sz/3, cf.sz, cf.sz * 0.65);
+      vfxCtx.restore();
+      return true;
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  resizeCanvases();
+  loadLevel(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

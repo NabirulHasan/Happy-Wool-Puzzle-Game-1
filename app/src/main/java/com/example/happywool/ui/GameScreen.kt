@@ -142,7 +142,10 @@ fun GameScreen(
         first to second
     }
 
-    CraftStripedBackground(modifier = modifier.testTag("game_screen")) {
+    CraftStripedBackground(
+        scrimAlpha = 0.24f,
+        modifier = modifier.testTag("game_screen")
+    ) {
         if (level != null) {
             Column(
                 modifier = Modifier

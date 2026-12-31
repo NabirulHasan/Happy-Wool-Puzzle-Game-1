@@ -138,7 +138,7 @@ fun KnittedArtworkCanvas(
 
     val outlinePaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0xFF4F4640).toArgb()
+            color = Color(0xFF5A4C43).toArgb()
             style = Paint.Style.STROKE
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
@@ -146,11 +146,11 @@ fun KnittedArtworkCanvas(
     }
     val dashedGuidePaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0x997B7268).toArgb()
+            color = Color(0xAA736459).toArgb()
             style = Paint.Style.STROKE
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
-            pathEffect = DashPathEffect(floatArrayOf(12f, 9f), 0f)
+            pathEffect = DashPathEffect(floatArrayOf(12f, 8f), 0f)
         }
     }
     val highlightGuidePaint = remember {
@@ -177,13 +177,13 @@ fun KnittedArtworkCanvas(
     }
     val mutedGuideFill = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0x18B5A897).toArgb()
+            color = Color(0x16B5A897).toArgb()
             style = Paint.Style.FILL
         }
     }
     val innerShadePaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color(0x22000000).toArgb()
+            color = Color(0x36000000).toArgb()
             style = Paint.Style.STROKE
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
@@ -377,10 +377,91 @@ private fun DrawScope.drawPatternDetails(levelId: Int, w: Float, h: Float, sw: F
     val stroke = Stroke(width = (sw * 0.65f).coerceAtLeast(1.8f), cap = StrokeCap.Round, join = StrokeJoin.Round)
     when (levelId) {
         1 -> {
-            drawLine(ink, Offset(0.54f * w, 0.28f * h), Offset(0.68f * w, 0.17f * h), stroke.width, StrokeCap.Round)
-            drawCircle(ink.copy(alpha = 0.24f), sw * 0.45f, Offset(0.42f * w, 0.56f * h))
-            drawCircle(ink.copy(alpha = 0.24f), sw * 0.45f, Offset(0.56f * w, 0.61f * h))
-            drawCircle(ink.copy(alpha = 0.24f), sw * 0.45f, Offset(0.48f * w, 0.69f * h))
+            // Adorable knitted Kitten & Flower stitched outlines matching the cozy reference photo
+            val outline = Stroke(width = (sw * 0.95f).coerceAtLeast(2.6f), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val detail = Stroke(width = (sw * 0.70f).coerceAtLeast(2.0f), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+            // Right ear + inner ear
+            val rightEar = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.55f * w, 0.27f * h)
+                cubicTo(0.62f * w, 0.17f * h, 0.72f * w, 0.12f * h, 0.75f * w, 0.17f * h)
+                cubicTo(0.77f * w, 0.23f * h, 0.73f * w, 0.34f * h, 0.69f * w, 0.38f * h)
+            }
+            drawPath(rightEar, ink, style = outline)
+            val innerRightEar = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.60f * w, 0.28f * h)
+                cubicTo(0.64f * w, 0.21f * h, 0.70f * w, 0.18f * h, 0.71f * w, 0.22f * h)
+                cubicTo(0.71f * w, 0.27f * h, 0.68f * w, 0.32f * h, 0.66f * w, 0.34f * h)
+            }
+            drawPath(innerRightEar, ink.copy(alpha = 0.55f), style = detail)
+
+            // Head crown & right cheek curve
+            val headCurve = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.39f * w, 0.27f * h)
+                cubicTo(0.45f * w, 0.23f * h, 0.53f * w, 0.23f * h, 0.59f * w, 0.27f * h)
+            }
+            drawPath(headCurve, ink, style = outline)
+            val rightCheek = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.69f * w, 0.38f * h)
+                cubicTo(0.73f * w, 0.44f * h, 0.72f * w, 0.52f * h, 0.63f * w, 0.58f * h)
+                cubicTo(0.56f * w, 0.63f * h, 0.48f * w, 0.64f * h, 0.41f * w, 0.62f * h)
+            }
+            drawPath(rightCheek, ink, style = outline)
+
+            // Seated kitten body, little front paw, and back curve
+            val bodyLeft = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.28f * w, 0.61f * h)
+                cubicTo(0.22f * w, 0.71f * h, 0.22f * w, 0.86f * h, 0.26f * w, 0.94f * h)
+            }
+            drawPath(bodyLeft, ink, style = outline)
+            val bodyRight = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.59f * w, 0.60f * h)
+                cubicTo(0.63f * w, 0.70f * h, 0.63f * w, 0.84f * h, 0.59f * w, 0.94f * h)
+            }
+            drawPath(bodyRight, ink, style = outline)
+            val frontPaw = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.40f * w, 0.93f * h)
+                cubicTo(0.39f * w, 0.78f * h, 0.48f * w, 0.76f * h, 0.50f * w, 0.93f * h)
+            }
+            drawPath(frontPaw, ink, style = detail)
+            // Soft tummy & back line
+            val tummy = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.31f * w, 0.64f * h)
+                cubicTo(0.33f * w, 0.74f * h, 0.38f * w, 0.84f * h, 0.40f * w, 0.93f * h)
+            }
+            drawPath(tummy, ink.copy(alpha = 0.65f), style = detail)
+
+            // Forehead kitten stripes
+            drawLine(ink.copy(alpha = 0.70f), Offset(0.46f * w, 0.25f * h), Offset(0.44f * w, 0.34f * h), detail.width, StrokeCap.Round)
+            drawLine(ink.copy(alpha = 0.70f), Offset(0.52f * w, 0.25f * h), Offset(0.51f * w, 0.33f * h), detail.width, StrokeCap.Round)
+
+            // Cute big sparkling eyes
+            val eyeR = minOf(w, h) * 0.056f
+            val leftEye = Offset(0.42f * w, 0.45f * h)
+            val rightEye = Offset(0.61f * w, 0.42f * h)
+            drawCircle(ink.copy(alpha = 0.86f), eyeR, leftEye)
+            drawCircle(Color(0xFFFAF5EA), eyeR * 0.40f, Offset(leftEye.x - eyeR * 0.28f, leftEye.y - eyeR * 0.28f))
+            drawCircle(Color(0xFFFAF5EA), eyeR * 0.18f, Offset(leftEye.x + eyeR * 0.30f, leftEye.y + eyeR * 0.24f))
+
+            drawCircle(ink.copy(alpha = 0.86f), eyeR * 0.95f, rightEye)
+            drawCircle(Color(0xFFFAF5EA), eyeR * 0.38f, Offset(rightEye.x - eyeR * 0.26f, rightEye.y - eyeR * 0.28f))
+            drawCircle(Color(0xFFFAF5EA), eyeR * 0.17f, Offset(rightEye.x + eyeR * 0.28f, rightEye.y + eyeR * 0.24f))
+
+            // Happy little eyebrows
+            drawLine(ink.copy(alpha = 0.75f), Offset(0.36f * w, 0.36f * h), Offset(0.42f * w, 0.34f * h), detail.width, StrokeCap.Round)
+            drawLine(ink.copy(alpha = 0.75f), Offset(0.56f * w, 0.32f * h), Offset(0.62f * w, 0.32f * h), detail.width, StrokeCap.Round)
+
+            // Cute nose & happy smiling mouth
+            drawCircle(ink, sw * 0.65f, Offset(0.54f * w, 0.49f * h))
+            val smile = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0.49f * w, 0.54f * h)
+                cubicTo(0.52f * w, 0.60f * h, 0.59f * w, 0.59f * h, 0.60f * w, 0.52f * h)
+            }
+            drawPath(smile, ink, style = detail)
+
+            // Delicate curved whiskers on the right cheek
+            drawLine(ink.copy(alpha = 0.80f), Offset(0.67f * w, 0.43f * h), Offset(0.79f * w, 0.40f * h), detail.width * 0.85f, StrokeCap.Round)
+            drawLine(ink.copy(alpha = 0.80f), Offset(0.69f * w, 0.47f * h), Offset(0.80f * w, 0.46f * h), detail.width * 0.85f, StrokeCap.Round)
         }
         3 -> {
             drawLine(ink.copy(alpha = 0.5f), Offset(0.40f * w, 0.56f * h), Offset(0.56f * w, 0.74f * h), stroke.width * 0.7f, StrokeCap.Round)
