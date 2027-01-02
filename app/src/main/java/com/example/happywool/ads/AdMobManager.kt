@@ -27,6 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -64,10 +68,13 @@ class AdMobManager(private val appContext: Context) : RewardAdProvider {
 
     companion object {
         private const val TAG = "AdMobManager"
-        const val NATIVE_AD_UNIT_ID = "ca-app-pub-9157284595257239/8594621837"
+        const val NATIVE_AD_UNIT_ID = "ca-app-pub-9157284595257239/4125278224"
         // Leave blank until separate real Interstitial / Rewarded ad units are created in AdMob.
         const val INTERSTITIAL_AD_UNIT_ID = ""
         const val REWARDED_AD_UNIT_ID = ""
+
+        private val _isSdkReady = MutableStateFlow(false)
+        val isSdkReady: StateFlow<Boolean> = _isSdkReady.asStateFlow()
     }
 
     private var activityRef: WeakReference<Activity>? = null
@@ -81,6 +88,7 @@ class AdMobManager(private val appContext: Context) : RewardAdProvider {
             isInitialized = true
             runCatching {
                 MobileAds.initialize(appContext) {
+                    _isSdkReady.value = true
                     preloadInterstitial()
                     preloadRewarded()
                 }
@@ -209,9 +217,13 @@ fun AdMobNativeAdView(
 ) {
     if (LocalInspectionMode.current) return
     val context = LocalContext.current
+    val sdkReady by AdMobManager.isSdkReady.collectAsStateWithLifecycle()
     var loadedAd by remember { mutableStateOf<NativeAd?>(null) }
 
-    DisposableEffect(context) {
+    DisposableEffect(context, sdkReady) {
+        if (!sdkReady) {
+            return@DisposableEffect onDispose {}
+        }
         var disposed = false
         val adLoader = runCatching {
             AdLoader.Builder(context, AdMobManager.NATIVE_AD_UNIT_ID)
@@ -225,7 +237,10 @@ fun AdMobNativeAdView(
                 }
                 .withAdListener(object : AdListener() {
                     override fun onAdFailedToLoad(error: LoadAdError) {
-                        Log.d("AdMobManager", "Native ad failed to load: ${error.message}")
+                        Log.w(
+                            "AdMobManager",
+                            "Native ad failed (code=${error.code}, domain=${error.domain}): ${error.message}"
+                        )
                     }
                 })
                 .withNativeAdOptions(
