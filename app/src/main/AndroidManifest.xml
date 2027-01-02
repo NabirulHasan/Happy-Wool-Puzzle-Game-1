@@ -19,7 +19,7 @@
         <!-- Real Google AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-9157284595257239~5187382378" />
+            android:value="ca-app-pub-9157284595257239~9106142160" />
 
         <activity
             android:name=".MainActivity"
